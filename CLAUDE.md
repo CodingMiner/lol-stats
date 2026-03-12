@@ -90,6 +90,10 @@ API key is read via `react-native-config` in `src/config/env.ts`. Never hardcode
 - **iOS project name**: The Xcode project and native target are named `lolstats_fresh`. `app.json` `"name"` must match.
 - **iOS icon fonts**: `ios/lolstats_fresh/Info.plist` must include `UIAppFonts` with `MaterialIcons.ttf` or vector icons render as "?" boxes.
 
+## UI Review
+
+The user performs UI review manually — do not use Playwright to verify UI changes. After completing frontend changes, present them for human review instead of taking screenshots or running automated browser checks.
+
 ## Code Style
 
 - Single quotes, no bracket spacing, trailing commas (`all`), `bracketSameLine: true`

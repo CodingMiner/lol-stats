@@ -2,6 +2,8 @@ import {RIOT_API_KEY, getRoutingRegion} from '../config/env';
 import {useStore} from '../store/useStore';
 import type {Champion, LeagueEntry, SummonerRankEntry} from './types';
 
+const RESOLVE_BATCH_SIZE = 10;
+
 const riotHeaders = {
   'X-Riot-Token': RIOT_API_KEY,
 };
@@ -47,6 +49,42 @@ export async function fetchGrandmasterTFT(): Promise<LeagueEntry[]> {
   return (json.entries as LeagueEntry[]) ?? [];
 }
 
+async function fetchRiotIdByPuuid(
+  puuid: string,
+): Promise<{gameName: string; tagLine: string}> {
+  const routingRegion = getRoutingRegion(getRegion());
+  const response = await fetch(
+    `https://${routingRegion}.api.riotgames.com/riot/account/v1/accounts/by-puuid/${puuid}`,
+    {headers: riotHeaders},
+  );
+  const json = await response.json();
+  return {gameName: json.gameName as string, tagLine: json.tagLine as string};
+}
+
+export async function resolveEntryNames(
+  entries: LeagueEntry[],
+): Promise<LeagueEntry[]> {
+  const resolved = [...entries];
+  for (let i = 0; i < entries.length; i += RESOLVE_BATCH_SIZE) {
+    const batch = entries.slice(i, i + RESOLVE_BATCH_SIZE);
+    const results = await Promise.allSettled(
+      batch.map(async entry => {
+        if (entry.summonerName || !entry.puuid) {
+          return entry;
+        }
+        const {gameName, tagLine} = await fetchRiotIdByPuuid(entry.puuid);
+        return {...entry, summonerName: `${gameName}#${tagLine}`};
+      }),
+    );
+    results.forEach((r, batchIdx) => {
+      if (r.status === 'fulfilled') {
+        resolved[i + batchIdx] = r.value;
+      }
+    });
+  }
+  return resolved;
+}
+
 export async function fetchAccountByRiotId(
   gameName: string,
   tagLine: string,
@@ -79,5 +117,5 @@ export async function fetchSummonerRank(
     {headers: riotHeaders},
   );
   const json = await response.json();
-  return (json as SummonerRankEntry[]) ?? [];
+  return Array.isArray(json) ? (json as SummonerRankEntry[]) : [];
 }

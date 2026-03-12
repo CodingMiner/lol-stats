@@ -17,6 +17,7 @@ export interface Champion {
 
 export interface LeagueEntry {
   summonerName: string;
+  puuid?: string;
   leaguePoints: number;
   wins: number;
   losses: number;
