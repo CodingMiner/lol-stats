@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-React Native 0.84 + TypeScript mobile app displaying League of Legends statistics. State via Zustand, navigation via react-navigation v7, styling via styled-components v6. Lives on branch `refactor/v2`.
+React Native 0.84 + TypeScript mobile app displaying League of Legends statistics. State via Zustand, navigation via react-navigation v7, styling via styled-components v6. Primary development on branch `refactor/v2`.
 
 ## Commands
 
