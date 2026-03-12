@@ -113,9 +113,79 @@ export async function fetchSummonerRank(
   summonerId: string,
 ): Promise<SummonerRankEntry[]> {
   const response = await fetch(
-    `https://${getRegion()}.api.riotgames.com/lol/league/v4/entries/by-summoner/${summonerId}`,
+    `https://${getRegion()}.api.riotgames.com/lol/league/v4/entries/by-summoner/${encodeURIComponent(summonerId)}`,
     {headers: riotHeaders},
   );
   const json = await response.json();
   return Array.isArray(json) ? (json as SummonerRankEntry[]) : [];
+}
+
+export async function fetchGrandmasterLeague(): Promise<LeagueEntry[]> {
+  const response = await fetch(
+    `https://${getRegion()}.api.riotgames.com/lol/league/v4/grandmasterleagues/by-queue/RANKED_SOLO_5x5`,
+    {headers: riotHeaders},
+  );
+  const json = await response.json();
+  return (json.entries as LeagueEntry[]) ?? [];
+}
+
+export async function fetchMasterLeague(): Promise<LeagueEntry[]> {
+  const response = await fetch(
+    `https://${getRegion()}.api.riotgames.com/lol/league/v4/masterleagues/by-queue/RANKED_SOLO_5x5`,
+    {headers: riotHeaders},
+  );
+  const json = await response.json();
+  return (json.entries as LeagueEntry[]) ?? [];
+}
+
+function leagueEntryToRank(
+  entry: LeagueEntry,
+  tier: string,
+): SummonerRankEntry {
+  return {
+    queueType: 'RANKED_SOLO_5x5',
+    tier,
+    rank: 'I',
+    leaguePoints: entry.leaguePoints,
+    wins: entry.wins,
+    losses: entry.losses,
+  };
+}
+
+export async function fetchApexRankByPuuid(
+  puuid: string,
+): Promise<SummonerRankEntry | null> {
+  // Check store's challenger entries first (already loaded, no API call)
+  const {challengerEntries} = useStore.getState();
+  const challengerMatch = challengerEntries.find(e => e.puuid === puuid);
+  if (challengerMatch) {
+    return leagueEntryToRank(challengerMatch, 'CHALLENGER');
+  }
+
+  // Fetch full Challenger league (store only has top 50)
+  try {
+    const fullChallenger = await fetchChallengerLeague();
+    const fullMatch = fullChallenger.find(e => e.puuid === puuid);
+    if (fullMatch) {
+      return leagueEntryToRank(fullMatch, 'CHALLENGER');
+    }
+  } catch {}
+
+  try {
+    const gmEntries = await fetchGrandmasterLeague();
+    const gmMatch = gmEntries.find(e => e.puuid === puuid);
+    if (gmMatch) {
+      return leagueEntryToRank(gmMatch, 'GRANDMASTER');
+    }
+  } catch {}
+
+  try {
+    const masterEntries = await fetchMasterLeague();
+    const masterMatch = masterEntries.find(e => e.puuid === puuid);
+    if (masterMatch) {
+      return leagueEntryToRank(masterMatch, 'MASTER');
+    }
+  } catch {}
+
+  return null;
 }

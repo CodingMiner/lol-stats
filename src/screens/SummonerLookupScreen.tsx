@@ -3,6 +3,7 @@ import {ActivityIndicator, StyleSheet, TextInput} from 'react-native';
 import styled from 'styled-components/native';
 import {
   fetchAccountByRiotId,
+  fetchApexRankByPuuid,
   fetchSummonerByPuuid,
   fetchSummonerRank,
 } from '../api/riot';
@@ -106,7 +107,13 @@ export default function SummonerLookupScreen(): React.JSX.Element {
       const {puuid} = await fetchAccountByRiotId(parts[0].trim(), parts[1].trim());
       const summoner = await fetchSummonerByPuuid(puuid);
       setSummonerLevel(summoner.summonerLevel);
-      const ranks = await fetchSummonerRank(summoner.id);
+      let ranks = await fetchSummonerRank(summoner.id);
+      if (ranks.length === 0) {
+        const apexRank = await fetchApexRankByPuuid(puuid);
+        if (apexRank) {
+          ranks = [apexRank];
+        }
+      }
       setRankEntries(ranks);
       if (ranks.length === 0) {
         setError('Summoner is unranked');
