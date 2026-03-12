@@ -21,3 +21,12 @@ export interface LeagueEntry {
   wins: number;
   losses: number;
 }
+
+export interface SummonerRankEntry {
+  queueType: string;
+  tier: string;
+  rank: string;
+  leaguePoints: number;
+  wins: number;
+  losses: number;
+}

@@ -15,10 +15,12 @@ export function useRiotData(): void {
     setFreeRotation,
     setChallengerEntries,
     setGrandmasterTftEntries,
+    setIsLoading,
   } = useStore();
 
   useEffect(() => {
     async function load() {
+      setIsLoading(true);
       try {
         const version = await fetchLatestDdragonVersion();
         setDdragonVersion(version);
@@ -44,6 +46,8 @@ export function useRiotData(): void {
         else {console.error('TFT fetch failed:', tftGrandmaster.reason);}
       } catch (err) {
         console.error('Failed to load Riot data:', err);
+      } finally {
+        setIsLoading(false);
       }
     }
 

@@ -8,6 +8,8 @@ import ChampionDescriptionScreen from '../screens/ChampionDescriptionScreen';
 import RotationScreen from '../screens/RotationScreen';
 import RankLoLScreen from '../screens/RankLoLScreen';
 import RankTFTScreen from '../screens/RankTFTScreen';
+import SummonerLookupScreen from '../screens/SummonerLookupScreen';
+import SettingsScreen from '../screens/SettingsScreen';
 
 export type RootStackParamList = {
   Main: undefined;
@@ -16,6 +18,8 @@ export type RootStackParamList = {
   Rotation: undefined;
   RankLoL: undefined;
   RankTFT: undefined;
+  SummonerLookup: undefined;
+  Settings: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -33,6 +37,8 @@ export default function RootNavigator(): React.JSX.Element {
         <Stack.Screen name="Rotation" component={RotationScreen} />
         <Stack.Screen name="RankLoL" component={RankLoLScreen} />
         <Stack.Screen name="RankTFT" component={RankTFTScreen} />
+        <Stack.Screen name="SummonerLookup" component={SummonerLookupScreen} />
+        <Stack.Screen name="Settings" component={SettingsScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

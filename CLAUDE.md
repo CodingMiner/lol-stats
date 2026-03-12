@@ -46,23 +46,30 @@ API key is read via `react-native-config` in `src/config/env.ts`. Never hardcode
 
 ## Architecture
 
-**Entry:** `index.js` → `App.tsx` → `src/navigation/RootNavigator.tsx`
+**Entry:** `index.js` → `App.tsx` (wraps in `SafeAreaProvider`) → `src/navigation/RootNavigator.tsx`
 
-**Navigation:** react-navigation v7 native stack — 6 screens: Main, Champions, ChampionDescription, Rotation, RankLoL, RankTFT. Typed params in `RootStackParamList` (`src/navigation/RootNavigator.tsx`).
+**Navigation:** react-navigation v7 native stack — 8 screens: Main, Champions, ChampionDescription, Rotation, RankLoL, RankTFT, SummonerLookup, Settings. Typed params in `RootStackParamList` (`src/navigation/RootNavigator.tsx`).
 
-**State:** Single Zustand store at `src/store/useStore.ts`. No Provider needed. Fields: `champions`, `freeRotationIds`, `challengerEntries`, `grandmasterTftEntries`, `ddragonVersion`. Rank setters automatically sort by LP and slice to top 50.
+**State:** Single Zustand store at `src/store/useStore.ts`. No Provider needed. Fields: `champions`, `freeRotationIds`, `challengerEntries`, `grandmasterTftEntries`, `ddragonVersion`, `isLoading`, `region`. Rank setters automatically sort by LP and slice to top 50.
 
 **Data loading:** `src/hooks/useRiotData.ts` — called once in `MainMenuScreen`. Uses `Promise.allSettled` so one failing API call doesn't block the others.
 
-**API layer:** `src/api/riot.ts` — 4 functions using native `fetch` with `X-Riot-Token` header. DDragon version fetched dynamically at runtime and cached in `src/config/env.ts`. All return safe defaults (`?? []`) on missing fields.
+**API layer:** `src/api/riot.ts` — uses native `fetch` with `X-Riot-Token` header. DDragon version fetched dynamically at runtime and cached in `src/config/env.ts`. Region read from Zustand store at call time via `useStore.getState().region`. All return safe defaults (`?? []`) on missing fields. Summoner lookup functions (`fetchAccountByRiotId`, `fetchSummonerByPuuid`, `fetchSummonerRank`) use routing region mapping from `src/config/env.ts:getRoutingRegion`.
 
-**Screens:** `src/screens/` — all TSX, use `useStore()` directly (no connect HOC), `useNavigation()`/`useRoute()` hooks.
+**Persistence:** `@react-native-async-storage/async-storage` stores favorites (`lolstats:favorites`) and region (`lolstats:region`). Favorites managed via `src/hooks/useFavorites.ts` hook. Region loaded in store, persisted in `SettingsScreen`.
 
-**Shared components:** `src/components/AppHeader.tsx` (logo row), `src/components/ScreenBackground.tsx` (ImageBackground wrapper) — used by all screens.
+**Screens:** `src/screens/` — all TSX, use `useStore()` directly (no connect HOC), `useNavigation()`/`useRoute()` hooks. `RankLoLScreen` and `RankTFTScreen` are thin wrappers around `src/components/RankListScreen.tsx`.
 
-**Styling:** `styled-components/native` v6. Use `styled.View`, `styled.Text` etc. (not `styled(View)`). Custom Segoe UI fonts in `android/app/src/main/assets/fonts/`.
+**Shared components:**
+- `ScreenHeader.tsx` — unified header with safe area insets, optional back arrow, logo, optional title/rank icon, separator line. Used by all screens.
+- `ScreenBackground.tsx` — `ImageBackground` wrapper with dark overlay (`colors.overlay.screen`).
+- `ChampionRow.tsx`, `RoleFilterBar.tsx`, `LoadingOverlay.tsx`, `EmptyState.tsx`
 
-**Types:** `src/api/types.ts` — `Champion` and `LeagueEntry`. Image/module declarations in `src/types/declarations.d.ts`. `react-native-config` mock for Jest in `__mocks__/react-native-config.ts`.
+**Theme:** `src/theme/index.ts` — design tokens: `colors` (navy/gold/teal/overlays/borders/stats), `fonts` (Segoe UI family), `fontSize`, `spacing`, `radius`. Custom Segoe UI fonts in `android/app/src/main/assets/fonts/`.
+
+**Styling:** `styled-components/native` v6. Use `styled.View`, `styled.Text` etc. (not `styled(View)`). `StyleSheet.create()` for non-dynamic styles.
+
+**Types:** `src/api/types.ts` — `Champion`, `ChampionInfo`, `LeagueEntry`, `SummonerRankEntry`. Image/module declarations in `src/types/declarations.d.ts`. `react-native-config` mock for Jest in `__mocks__/react-native-config.ts`.
 
 ## Champion Key vs ID
 
@@ -74,13 +81,14 @@ API key is read via `react-native-config` in `src/config/env.ts`. Never hardcode
 
 ## Jest
 
-`jest.config.js` includes `transformIgnorePatterns` for ESM packages (react-navigation, zustand, styled-components, react-native-config, react-native-screens, react-native-safe-area-context, react-native-vector-icons).
+`jest.config.js` includes `transformIgnorePatterns` for ESM packages (react-navigation, zustand, styled-components, react-native-config, react-native-screens, react-native-safe-area-context, react-native-vector-icons, @react-native-async-storage).
 
 ## Known Gotchas
 
 - **TFT API key**: `/tft/league/v1/grandmaster` requires TFT access. Development keys often lack this — the app handles it gracefully (empty list, error in console).
 - **ESM in Jest**: react-navigation and other packages ship ESM; `transformIgnorePatterns` in `jest.config.js` must include them or tests fail with a syntax error.
 - **iOS project name**: The Xcode project and native target are named `lolstats_fresh`. `app.json` `"name"` must match.
+- **iOS icon fonts**: `ios/lolstats_fresh/Info.plist` must include `UIAppFonts` with `MaterialIcons.ttf` or vector icons render as "?" boxes.
 
 ## Code Style
 
@@ -88,7 +96,3 @@ API key is read via `react-native-config` in `src/config/env.ts`. Never hardcode
 - TypeScript strict mode
 - ESLint: `@react-native` config via `.eslintrc.js`
 - Inline styles not allowed — use `StyleSheet.create()` or styled-components
-
-## Planned Work
-
-`UI_AND_FEATURES_PLAN.md` documents 4 planned phases: UI overhaul with design system + loading/empty states (Phase 1), champion search & role filter (Phase 2), summoner lookup screen (Phase 3), region selector + champion favorites with AsyncStorage (Phase 4).
