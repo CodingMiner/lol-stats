@@ -19,6 +19,9 @@ export async function fetchLatestDdragonVersion(): Promise<string> {
   const response = await fetch(
     'https://ddragon.leagueoflegends.com/api/versions.json',
   );
+  if (!response.ok) {
+    throw new Error(`DDragon version fetch: HTTP ${response.status}`);
+  }
   const versions: string[] = await response.json();
   cachedVersion = versions[0];
   return cachedVersion;

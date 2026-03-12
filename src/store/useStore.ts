@@ -7,7 +7,7 @@ interface AppState {
   champions: Record<string, Champion>;
   freeRotationIds: number[];
   challengerEntries: LeagueEntry[];
-  grandmasterTftEntries: LeagueEntry[];
+  tftRankEntries: LeagueEntry[];
   isLoading: boolean;
   region: string;
 
@@ -15,7 +15,7 @@ interface AppState {
   setChampions: (data: Record<string, Champion>) => void;
   setFreeRotation: (ids: number[]) => void;
   setChallengerEntries: (entries: LeagueEntry[]) => void;
-  setGrandmasterTftEntries: (entries: LeagueEntry[]) => void;
+  setTftRankEntries: (entries: LeagueEntry[]) => void;
   setIsLoading: (loading: boolean) => void;
   setRegion: (region: string) => void;
 }
@@ -28,7 +28,7 @@ export const useStore = create<AppState>(set => ({
   champions: {},
   freeRotationIds: [],
   challengerEntries: [],
-  grandmasterTftEntries: [],
+  tftRankEntries: [],
   isLoading: true,
   region: RIOT_REGION,
 
@@ -37,8 +37,8 @@ export const useStore = create<AppState>(set => ({
   setFreeRotation: (ids: number[]) => set({freeRotationIds: ids}),
   setChallengerEntries: (entries: LeagueEntry[]) =>
     set({challengerEntries: sortAndSliceTop50(entries)}),
-  setGrandmasterTftEntries: (entries: LeagueEntry[]) =>
-    set({grandmasterTftEntries: sortAndSliceTop50(entries)}),
+  setTftRankEntries: (entries: LeagueEntry[]) =>
+    set({tftRankEntries: sortAndSliceTop50(entries)}),
   setIsLoading: (loading: boolean) => set({isLoading: loading}),
   setRegion: (region: string) => set({region}),
 }));

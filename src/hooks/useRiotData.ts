@@ -1,43 +1,17 @@
 import {useEffect, useRef} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  fetchChampions,
-  fetchFreeRotation,
-  fetchChallengerLeague,
-  fetchGrandmasterTFT,
-  resolveEntryNames,
-} from '../api/riot';
+import {fetchChampions, fetchFreeRotation} from '../api/riot';
 import {fetchLatestDdragonVersion} from '../config/env';
 import {useStore} from '../store/useStore';
 
 async function fetchRegionData(): Promise<void> {
-  const {setFreeRotation, setChallengerEntries, setGrandmasterTftEntries} =
-    useStore.getState();
-
-  const [rotation, challenger, tftGrandmaster] = await Promise.allSettled([
-    fetchFreeRotation(),
-    fetchChallengerLeague(),
-    fetchGrandmasterTFT(),
-  ]);
-
-  if (rotation.status === 'fulfilled') {setFreeRotation(rotation.value);}
-  else {console.error('Rotation fetch failed:', rotation.reason);}
-
-  if (challenger.status === 'fulfilled') {
-    const top50 = [...challenger.value]
-      .sort((a, b) => b.leaguePoints - a.leaguePoints)
-      .slice(0, 50);
-    const withNames = await resolveEntryNames(top50);
-    setChallengerEntries(withNames);
-  } else {console.error('Challenger fetch failed:', challenger.reason);}
-
-  if (tftGrandmaster.status === 'fulfilled') {
-    const top50Tft = [...tftGrandmaster.value]
-      .sort((a, b) => b.leaguePoints - a.leaguePoints)
-      .slice(0, 50);
-    const withNamesTft = await resolveEntryNames(top50Tft);
-    setGrandmasterTftEntries(withNamesTft);
-  } else {console.error('TFT fetch failed:', tftGrandmaster.reason);}
+  const {setFreeRotation} = useStore.getState();
+  try {
+    const rotation = await fetchFreeRotation();
+    setFreeRotation(rotation);
+  } catch (err) {
+    console.error('Rotation fetch failed:', err);
+  }
 }
 
 export function useRiotData(): void {
@@ -85,8 +59,9 @@ export function useRiotData(): void {
     let cancelled = false;
 
     async function refetch() {
-      const {setIsLoading} = useStore.getState();
+      const {setIsLoading, setFreeRotation} = useStore.getState();
       setIsLoading(true);
+      setFreeRotation([]);
       try {
         await fetchRegionData();
       } catch (err) {

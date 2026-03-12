@@ -8,6 +8,7 @@ import {useRiotData} from '../hooks/useRiotData';
 import {useStore} from '../store/useStore';
 import ScreenHeader from '../components/ScreenHeader';
 import ScreenBackground from '../components/ScreenBackground';
+import LoadingOverlay from '../components/LoadingOverlay';
 import {colors, fonts, fontSize, spacing, radius} from '../theme';
 import type {RootStackParamList} from '../navigation/RootNavigator';
 
@@ -160,6 +161,7 @@ export default function MainMenuScreen(): React.JSX.Element {
           <ButtonText>Settings</ButtonText>
         </MenuButton>
       </Container>
+      {isLoading && <LoadingOverlay />}
     </ScreenBackground>
   );
 }

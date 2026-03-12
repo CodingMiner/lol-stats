@@ -19,6 +19,7 @@ interface RankListScreenProps {
   title: string;
   entries: LeagueEntry[];
   rankIconSource: ImageSourcePropType;
+  isResolvingNames?: boolean;
 }
 
 const Container = styled.View`
@@ -30,6 +31,7 @@ export default function RankListScreen({
   title,
   entries,
   rankIconSource,
+  isResolvingNames,
 }: RankListScreenProps): React.JSX.Element {
   const isLoading = useStore(s => s.isLoading);
 
@@ -80,7 +82,7 @@ export default function RankListScreen({
     <ScreenBackground>
       <Container>
         <ScreenHeader showBack title={title} rankIcon={rankIconSource} />
-        {isLoading && entries.length === 0 ? (
+        {isResolvingNames || (isLoading && entries.length === 0) ? (
           <LoadingOverlay />
         ) : !isLoading && entries.length === 0 ? (
           <EmptyState
