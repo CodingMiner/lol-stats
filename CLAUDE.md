@@ -52,11 +52,11 @@ API key is read via `react-native-config` in `src/config/env.ts`. Never hardcode
 
 **State:** Single Zustand store at `src/store/useStore.ts`. No Provider needed. Fields: `champions`, `freeRotationIds`, `challengerEntries`, `grandmasterTftEntries`, `ddragonVersion`, `isLoading`, `region`. Rank setters automatically sort by LP and slice to top 50.
 
-**Data loading:** `src/hooks/useRiotData.ts` — called once in `MainMenuScreen`. Uses `Promise.allSettled` so one failing API call doesn't block the others.
+**Data loading:** `src/hooks/useRiotData.ts` — called once in `MainMenuScreen`. Two `useEffect` hooks: (1) initial load restores persisted region from AsyncStorage, fetches global data (DDragon version + champions) and region-specific data; (2) watches `region` from the store and refetches only region-specific data (rotation + rankings) on change, skipping the initial load via an `initialLoadDone` ref. Uses `Promise.allSettled` so one failing API call doesn't block the others. Individual Zustand selectors (`useStore(s => s.field)`) avoid unnecessary re-renders.
 
 **API layer:** `src/api/riot.ts` — uses native `fetch` with `X-Riot-Token` header. DDragon version fetched dynamically at runtime and cached in `src/config/env.ts`. Region read from Zustand store at call time via `useStore.getState().region`. All return safe defaults (`?? []`) on missing fields. Summoner lookup functions (`fetchAccountByRiotId`, `fetchSummonerByPuuid`, `fetchSummonerRank`) use routing region mapping from `src/config/env.ts:getRoutingRegion`.
 
-**Persistence:** `@react-native-async-storage/async-storage` stores favorites (`lolstats:favorites`) and region (`lolstats:region`). Favorites managed via `src/hooks/useFavorites.ts` hook. Region loaded in store, persisted in `SettingsScreen`.
+**Persistence:** `@react-native-async-storage/async-storage` stores favorites (`lolstats:favorites`) and region (`lolstats:region`). Favorites managed via `src/hooks/useFavorites.ts` hook. Region persisted in `SettingsScreen` and restored on startup in `useRiotData` before the first API call.
 
 **Screens:** `src/screens/` — all TSX, use `useStore()` directly (no connect HOC), `useNavigation()`/`useRoute()` hooks. `RankLoLScreen` and `RankTFTScreen` are thin wrappers around `src/components/RankListScreen.tsx`.
 

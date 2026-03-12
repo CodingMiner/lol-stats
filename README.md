@@ -1,35 +1,35 @@
-# LoLStats
+# ⚔️ LoLStats
 
 A React Native mobile app for League of Legends players. Browse all champions, check the current free rotation, track top-ranked players, look up any summoner, and manage your favorite champions — all in one place.
 
-## Features
+## ✨ Features
 
-- **Champions** — Full champion list with portraits, lore, stats, search, and role filtering
-- **Free Rotation** — This week's free-to-play champions
-- **Top Rank LoL** — Challenger leaderboard (Ranked Solo/Duo)
-- **Top Rank TFT** — Grandmaster leaderboard for Teamfight Tactics
-- **Summoner Lookup** — Search any player by Riot ID to view their ranked stats
-- **Favorites** — Star champions to quickly filter your favorites (persisted locally)
-- **Region Selector** — Switch between 16 regions (EUNE, EUW, NA, KR, etc.)
+- 🛡️ **Champions** — Full champion list with portraits, lore, stats, search, and role filtering
+- 🔄 **Free Rotation** — This week's free-to-play champions
+- 🏆 **Top Rank LoL** — Challenger leaderboard (Ranked Solo/Duo)
+- ♟️ **Top Rank TFT** — Grandmaster leaderboard for Teamfight Tactics
+- 🔍 **Summoner Lookup** — Search any player by Riot ID to view their ranked stats
+- ⭐ **Favorites** — Star champions to quickly filter your favorites (persisted locally)
+- 🌍 **Region Selector** — Switch between 16 regions (EUNE, EUW, NA, KR, etc.) with automatic data refetch
 
-## Tech Stack
+## 🛠️ Tech Stack
 
-- **React Native** 0.84 + **TypeScript** (strict mode)
-- **Zustand** — lightweight state management
-- **React Navigation v7** — native stack navigation
-- **styled-components v6** — component styling
-- **AsyncStorage** — local persistence for favorites and region
-- **Riot Games API** + **Data Dragon** — live game data (version fetched dynamically)
+- ⚛️ **React Native** 0.84 + **TypeScript** (strict mode)
+- 🐻 **Zustand** — lightweight state management
+- 🧭 **React Navigation v7** — native stack navigation
+- 💅 **styled-components v6** — component styling
+- 💾 **AsyncStorage** — local persistence for favorites and region
+- 🎮 **Riot Games API** + **Data Dragon** — live game data (version fetched dynamically)
 
-## Getting Started
+## 🚀 Getting Started
 
-### Prerequisites
+### 📋 Prerequisites
 
 - Node.js >= 22
 - Xcode (for iOS) or Android Studio (for Android)
 - A [Riot Games API key](https://developer.riotgames.com/)
 
-### 1. Clone & install
+### 1️⃣ Clone & install
 
 ```bash
 git clone <repo-url>
@@ -37,7 +37,7 @@ cd lol-stats
 npm install
 ```
 
-### 2. Configure environment
+### 2️⃣ Configure environment
 
 ```bash
 cp .env.example .env
@@ -52,7 +52,7 @@ RIOT_REGION=eun1
 
 Change `RIOT_REGION` to your region — `na1`, `euw1`, `kr`, `br1`, etc.
 
-### 3. iOS setup
+### 3️⃣ iOS setup
 
 ```bash
 bundle config set --local path 'vendor/bundle'
@@ -66,33 +66,33 @@ If you see `xcode-select: tool 'xcodebuild' requires Xcode`, run:
 sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
 ```
 
-### 4. Android setup
+### 4️⃣ Android setup
 
 ```bash
 npm run android
 ```
 
-## Development
+## 💻 Development
 
 | Command | Description |
 |---------|-------------|
-| `npm start` | Start Metro bundler |
-| `npm run ios` | Build and run on iOS simulator |
-| `npm run android` | Build and run on Android |
-| `npm test` | Run Jest tests |
-| `npm run lint` | Run ESLint |
-| `npx tsc --noEmit` | TypeScript type check |
+| `npm start` | 📦 Start Metro bundler |
+| `npm run ios` | 🍎 Build and run on iOS simulator |
+| `npm run android` | 🤖 Build and run on Android |
+| `npm test` | 🧪 Run Jest tests |
+| `npm run lint` | 🔎 Run ESLint |
+| `npx tsc --noEmit` | ✅ TypeScript type check |
 
-## Project Structure
+## 📁 Project Structure
 
 ```
 src/
-├── api/          # Riot API functions + TypeScript types
-├── config/       # Environment config, region mapping, DDragon version
-├── store/        # Zustand store (global state)
-├── hooks/        # useRiotData (API loading), useFavorites (AsyncStorage)
-├── navigation/   # react-navigation v7 stack + typed route params
-├── screens/      # 8 screens (Main, Champions, ChampionDescription, Rotation, RankLoL, RankTFT, SummonerLookup, Settings)
-├── components/   # ScreenHeader, ScreenBackground, ChampionRow, RankListScreen, RoleFilterBar, LoadingOverlay, EmptyState
-└── theme/        # Design tokens (colors, fonts, spacing, radius)
+├── api/          # 🌐 Riot API functions + TypeScript types
+├── config/       # ⚙️ Environment config, region mapping, DDragon version
+├── store/        # 🐻 Zustand store (global state)
+├── hooks/        # 🪝 useRiotData (API loading + region refetch), useFavorites (AsyncStorage)
+├── navigation/   # 🧭 react-navigation v7 stack + typed route params
+├── screens/      # 📱 8 screens (Main, Champions, ChampionDescription, Rotation, RankLoL, RankTFT, SummonerLookup, Settings)
+├── components/   # 🧩 ScreenHeader, ScreenBackground, ChampionRow, RankListScreen, RoleFilterBar, LoadingOverlay, EmptyState
+└── theme/        # 🎨 Design tokens (colors, fonts, spacing, radius)
 ```
