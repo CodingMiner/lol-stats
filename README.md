@@ -12,6 +12,22 @@ A React Native mobile app for League of Legends players. Browse all champions, c
 - ⭐ **Favorites** — Star champions to quickly filter your favorites (persisted locally)
 - 🌍 **Region Selector** — Switch between 16 regions (EUNE, EUW, NA, KR, etc.) with automatic data refetch
 
+## 📸 Screenshots
+
+<p align="center">
+  <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 15.43.18.png" width="200" alt="Main Menu" />
+  <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 15.43.35.png" width="200" alt="Champions" />
+  <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 15.43.46.png" width="200" alt="Free Rotation" />
+</p>
+<p align="center">
+  <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 15.43.54.png" width="200" alt="Rank LoL" />
+  <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 22.34.59.png" width="200" alt="Rank TFT" />
+  <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 15.44.04.png" width="200" alt="Settings" />
+</p>
+<p align="center">
+  <em>Main Menu · Champions · Free Rotation · Rank LoL · Rank TFT · Settings</em>
+</p>
+
 ## 🛠️ Tech Stack
 
 - ⚛️ **React Native** 0.84 + **TypeScript** (strict mode)
