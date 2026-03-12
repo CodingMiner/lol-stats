@@ -25,7 +25,7 @@ export default function RoleFilterBar({selectedRole, onSelect}: Props): React.JS
         paddingHorizontal: spacing[4],
         paddingVertical: spacing[2],
       }}
-      style={{marginTop: spacing[2]}}>
+      style={{marginTop: spacing[2], flexGrow: 0}}>
       {['All', ...ROLES].map(role => {
         const isAll = role === 'All';
         const active = isAll ? selectedRole === null : selectedRole === role;
