@@ -107,7 +107,7 @@ export default function SummonerLookupScreen(): React.JSX.Element {
       const {puuid} = await fetchAccountByRiotId(parts[0].trim(), parts[1].trim());
       const summoner = await fetchSummonerByPuuid(puuid);
       setSummonerLevel(summoner.summonerLevel);
-      let ranks = await fetchSummonerRank(summoner.id);
+      let ranks = await fetchSummonerRank(puuid);
       if (ranks.length === 0) {
         const apexRank = await fetchApexRankByPuuid(puuid);
         if (apexRank) {
@@ -118,8 +118,15 @@ export default function SummonerLookupScreen(): React.JSX.Element {
       if (ranks.length === 0) {
         setError('Summoner is unranked');
       }
-    } catch {
-      setError('Summoner not found or API error');
+    } catch (err) {
+      console.error('Summoner lookup failed:', err);
+      setSummonerLevel(null);
+      setRankEntries([]);
+      const message =
+        err instanceof Error && err.message.includes('HTTP 404')
+          ? 'Summoner not found'
+          : 'API error — please try again';
+      setError(message);
     } finally {
       setLoading(false);
     }

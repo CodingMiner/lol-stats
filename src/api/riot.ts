@@ -14,6 +14,27 @@ function assertOk(response: Response, label: string): void {
   }
 }
 
+async function fetchWithRetry(
+  url: string,
+  label: string,
+  maxRetries = 3,
+): Promise<Response> {
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    const response = await fetch(url, {headers: riotHeaders});
+    if (response.status === 429) {
+      const retryAfter = parseInt(
+        response.headers.get('Retry-After') ?? '2',
+        10,
+      );
+      await new Promise<void>(r => setTimeout(r, retryAfter * 1000));
+      continue;
+    }
+    assertOk(response, label);
+    return response;
+  }
+  throw new Error(`${label}: rate limit retries exhausted`);
+}
+
 function getRegion(): string {
   return useStore.getState().region;
 }
@@ -83,23 +104,12 @@ async function fetchRiotIdByPuuid(
   puuid: string,
 ): Promise<{gameName: string; tagLine: string}> {
   const routingRegion = getRoutingRegion(getRegion());
-  const url = `https://${routingRegion}.api.riotgames.com/riot/account/v1/accounts/by-puuid/${puuid}`;
-
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const response = await fetch(url, {headers: riotHeaders});
-    if (response.status === 429) {
-      const retryAfter = parseInt(
-        response.headers.get('Retry-After') ?? '2',
-        10,
-      );
-      await new Promise<void>(r => setTimeout(r, retryAfter * 1000));
-      continue;
-    }
-    assertOk(response, 'fetchRiotIdByPuuid');
-    const json = await response.json();
-    return {gameName: json.gameName as string, tagLine: json.tagLine as string};
-  }
-  throw new Error('fetchRiotIdByPuuid: rate limit retries exhausted');
+  const response = await fetchWithRetry(
+    `https://${routingRegion}.api.riotgames.com/riot/account/v1/accounts/by-puuid/${puuid}`,
+    'fetchRiotIdByPuuid',
+  );
+  const json = await response.json();
+  return {gameName: json.gameName as string, tagLine: json.tagLine as string};
 }
 
 export async function resolveEntryNames(
@@ -136,11 +146,10 @@ export async function fetchAccountByRiotId(
   tagLine: string,
 ): Promise<{puuid: string}> {
   const routingRegion = getRoutingRegion(getRegion());
-  const response = await fetch(
+  const response = await fetchWithRetry(
     `https://${routingRegion}.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`,
-    {headers: riotHeaders},
+    'fetchAccountByRiotId',
   );
-  assertOk(response, 'fetchAccountByRiotId');
   const json = await response.json();
   return {puuid: json.puuid as string};
 }
@@ -148,23 +157,21 @@ export async function fetchAccountByRiotId(
 export async function fetchSummonerByPuuid(
   puuid: string,
 ): Promise<{id: string; summonerLevel: number}> {
-  const response = await fetch(
+  const response = await fetchWithRetry(
     `https://${getRegion()}.api.riotgames.com/lol/summoner/v4/summoners/by-puuid/${puuid}`,
-    {headers: riotHeaders},
+    'fetchSummonerByPuuid',
   );
-  assertOk(response, 'fetchSummonerByPuuid');
   const json = await response.json();
   return {id: json.id as string, summonerLevel: json.summonerLevel as number};
 }
 
 export async function fetchSummonerRank(
-  summonerId: string,
+  puuid: string,
 ): Promise<SummonerRankEntry[]> {
-  const response = await fetch(
-    `https://${getRegion()}.api.riotgames.com/lol/league/v4/entries/by-summoner/${encodeURIComponent(summonerId)}`,
-    {headers: riotHeaders},
+  const response = await fetchWithRetry(
+    `https://${getRegion()}.api.riotgames.com/lol/league/v4/entries/by-puuid/${encodeURIComponent(puuid)}`,
+    'fetchSummonerRank',
   );
-  assertOk(response, 'fetchSummonerRank');
   const json = await response.json();
   return Array.isArray(json) ? (json as SummonerRankEntry[]) : [];
 }

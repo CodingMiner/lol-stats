@@ -18,14 +18,15 @@ A React Native mobile app for League of Legends players. Browse all champions, c
   <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 15.43.18.png" width="200" alt="Main Menu" />
   <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 15.43.35.png" width="200" alt="Champions" />
   <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 15.43.46.png" width="200" alt="Free Rotation" />
+  <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 15.43.54.png" width="200" alt="Rank LoL" />
 </p>
 <p align="center">
-  <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 15.43.54.png" width="200" alt="Rank LoL" />
   <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 22.34.59.png" width="200" alt="Rank TFT" />
+  <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 23.01.01.png" width="200" alt="Summoner Lookup" />
   <img src="screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-03-12 at 15.44.04.png" width="200" alt="Settings" />
 </p>
 <p align="center">
-  <em>Main Menu · Champions · Free Rotation · Rank LoL · Rank TFT · Settings</em>
+  <em>Main Menu · Champions · Free Rotation · Rank LoL · Rank TFT · Summoner Lookup · Settings</em>
 </p>
 
 ## 🛠️ Tech Stack
