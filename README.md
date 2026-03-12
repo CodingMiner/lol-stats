@@ -7,7 +7,7 @@ A React Native mobile app for League of Legends players. Browse all champions, c
 - 🛡️ **Champions** — Full champion list with portraits, lore, stats, search, and role filtering
 - 🔄 **Free Rotation** — This week's free-to-play champions
 - 🏆 **Top Rank LoL** — Challenger leaderboard (Ranked Solo/Duo)
-- ♟️ **Top Rank TFT** — Grandmaster leaderboard for Teamfight Tactics
+- ♟️ **Top Rank TFT** — Top 50 across Challenger, Grandmaster & Master in Teamfight Tactics
 - 🔍 **Summoner Lookup** — Search any player by Riot ID to view their ranked stats
 - ⭐ **Favorites** — Star champions to quickly filter your favorites (persisted locally)
 - 🌍 **Region Selector** — Switch between 16 regions (EUNE, EUW, NA, KR, etc.) with automatic data refetch
@@ -88,7 +88,7 @@ npm run android
 ```
 src/
 ├── api/          # 🌐 Riot API functions + TypeScript types
-├── config/       # ⚙️ Environment config, region mapping, DDragon version
+├── config/       # ⚙️ Environment config, region mapping (16 regions), DDragon version
 ├── store/        # 🐻 Zustand store (global state)
 ├── hooks/        # 🪝 useRiotData (API loading + region refetch), useFavorites (AsyncStorage)
 ├── navigation/   # 🧭 react-navigation v7 stack + typed route params
